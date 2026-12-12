@@ -59,7 +59,7 @@ Browser yang dipakai: Google Chrome 158 (Windows 11), XAMPP Apache 2.4.71, PHP 8
 | W9-02 | Nama dan pesan diisi; email `daffa`; tekan Kirim | Browser menahan submit karena format email | Browser menahan submit, muncul "Please include an '@' in the email address. 'daffa' is missing an '@'.", kolom email bergaris merah | L |
 | W9-03 | Klik label Nama, Email, lalu Pesan | Fokus pindah ke kolom masing-masing | Klik label Nama, Email, Pesan memindahkan fokus ke kolom nama, email, dan pesan | L |
 | W9-04 | Tekan Tab dari awal sampai tombol Kirim | Urutan fokus nama → email → pesan → Kirim, garis fokus terlihat | Urutan Tab: nama → email → pesan → tombol Kirim; tombol Kirim mendapat garis fokus oranye (solid #b65700) | L |
-| W9-05 | Ubah lebar viewport sekitar 360 px | Semua kolom muat tanpa gulir horizontal | Pada area 356 px (bingkai 360 px) scrollWidth = clientWidth = 356, tidak ada gulir horizontal; kolom selebar 300 px | L |
+| W9-05 | Ubah lebar viewport sekitar 360 px | Semua kolom muat tanpa gulir horizontal | Pada lebar 360 px (area isi 358 px) scrollWidth = clientWidth = 358, tidak ada gulir horizontal; semua kolom muat | L |
 
 Bukti: `bukti/w9-01-nama-kosong.jpg`, `bukti/w9-02-email-salah.jpg`, `bukti/w9-04-fokus-kirim.jpg`, `bukti/w9-05-layar-360.jpg`.
 
