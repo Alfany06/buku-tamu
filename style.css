@@ -1,0 +1,93 @@
+/* =========================================================
+   style.css — Buku Tamu Kampus (Minggu 9)
+   Dasar: CSS rujukan Modul Praktikum PWD hal. 10.
+   Sentuhan tambahan ditandai dengan komentar "TAMBAHAN".
+   Semua hanya CSS, tanpa JavaScript.
+   ========================================================= */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0; padding: 24px;
+  font: 1rem/1.6 system-ui, sans-serif;
+  color: #142d46; background: #eef3f6;
+}
+
+main {
+  max-width: 640px; margin: 24px auto;
+  padding: 24px; background: white; border-radius: 12px;
+  overflow-wrap: anywhere;
+  /* TAMBAHAN: garis tebal di atas seperti punggung buku,
+     dan bayangan tipis agar kartu terpisah dari latar */
+  border-top: 6px solid #08707c;
+  box-shadow: 0 1px 3px rgba(20, 45, 70, 0.12);
+}
+
+/* TAMBAHAN: judul dan teks petunjuk tepat di bawahnya */
+h1 { margin: 0 0 4px; font-size: 1.75rem; line-height: 1.25; }
+h1 + p { margin: 0 0 8px; }
+/* warna abu hanya untuk teks petunjuk yang diikuti form */
+h1 + p:has(+ form) { color: #4a5f6e; }
+
+/* TAMBAHAN: tautan (misalnya "Kembali ke form") memakai warna tema */
+a { color: #08707c; font-weight: 600; }
+a:hover { color: #065a63; }
+
+label { display: block; margin-top: 16px; font-weight: 600; }
+
+input, textarea, button {
+  width: 100%; padding: 12px; font: inherit;
+  border: 1px solid #687b89; border-radius: 6px;
+}
+
+/* TAMBAHAN: kotak isian sedikit abu agar terlihat bisa diisi,
+   berubah warna halus saat disentuh kursor atau difokus */
+input, textarea {
+  background: #fbfcfd;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+input:hover, textarea:hover { border-color: #142d46; }
+input:focus, textarea:focus { background: white; border-color: #08707c; }
+
+/* TAMBAHAN: textarea hanya boleh ditarik ke bawah, bukan ke samping,
+   supaya tidak keluar dari area form */
+textarea { resize: vertical; }
+
+/* TAMBAHAN: garis merah muncul setelah pengguna mencoba mengisi
+   lalu isiannya belum memenuhi aturan required/type="email".
+   :user-invalid baru aktif setelah ada interaksi, jadi form
+   tidak langsung merah saat pertama dibuka. */
+input:user-invalid, textarea:user-invalid {
+  border-color: #b3261e;
+  background: #fdf5f4;
+}
+
+button {
+  margin-top: 20px; background: #08707c;
+  color: white; cursor: pointer;
+  /* TAMBAHAN */
+  font-weight: 600;
+  border-color: #08707c;
+  transition: background-color 0.15s;
+}
+/* TAMBAHAN: tombol lebih gelap saat disentuh, sedikit turun saat ditekan */
+button:hover { background: #065a63; }
+button:active { transform: translateY(1px); }
+
+input:focus-visible, textarea:focus-visible,
+button:focus-visible, a:focus-visible {
+  outline: 3px solid #b65700; outline-offset: 3px;
+}
+
+/* Dipakai mulai minggu 11 untuk menampilkan pesan dengan baris baru */
+.pesan { white-space: pre-wrap; }
+
+@media (max-width: 480px) {
+  body { padding: 12px; }
+  main { margin: 12px auto; padding: 16px; }
+}
+
+/* TAMBAHAN: hormati pengaturan "kurangi animasi" di perangkat pengguna */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
