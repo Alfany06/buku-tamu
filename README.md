@@ -9,10 +9,12 @@ Tema: Buku Tamu
 Aplikasi menerima tiga input (nama, email, pesan) dan menampilkan respons.
 Belum menyimpan data secara permanen dan belum mengirim email.
 
-Status per minggu 11: `proses.php` menerima nama, email, dan pesan melalui
-POST, menolak akses selain POST (405) dan isian bukan teks (400), merapikan
-spasi tepi dengan trim, lalu menampilkan ketiganya dengan htmlspecialchars.
-Validasi isi (wajib, format, panjang) belum ada; ditambahkan minggu 12.
+Alur aplikasi: data dikirim dari browser melalui POST, diterima dan diolah
+oleh PHP di server, lalu server mengirim respons kembali ke browser.
+`proses.php` menolak akses selain POST (405) dan isian bukan teks (400),
+merapikan spasi tepi dengan trim, memvalidasi isi di server (422 bila gagal,
+dengan daftar kesalahan), dan menampilkan data yang lolos melalui
+htmlspecialchars. Isian belum diisikan ulang otomatis saat kembali ke form.
 
 ## Cara menjalankan
 Kebutuhan: XAMPP (Apache), PHP 8.x dengan ekstensi mbstring. MySQL tidak diperlukan.
@@ -24,9 +26,19 @@ URL: http://localhost/buku-tamu/index.php
 |---|---|
 | `index.php` | Form tiga kolom: nama, email, pesan |
 | `style.css` | Tampilan form (berdasarkan CSS rujukan modul, dengan sedikit tambahan) |
-| `proses.php` | Menerima POST, memeriksa metode dan bentuk data, trim, lalu menampilkan respons |
+| `proses.php` | Menerima POST, memeriksa metode dan bentuk data, trim, validasi server, lalu menampilkan respons sukses atau daftar kesalahan |
 | `latihan.php` | Latihan variabel, echo, dan if minggu 10 (bukti belajar) |
 | `README.md` | Cara menjalankan dan catatan hasil uji |
+
+## Aturan input (divalidasi di server, proses.php)
+| Kolom | Aturan setelah trim | Contoh gagal |
+|---|---|---|
+| Nama | Wajib; maksimal 80 karakter | Spasi saja; 81 huruf A |
+| Email | Format valid (`FILTER_VALIDATE_EMAIL`); maksimal 120 karakter | `daffa@` |
+| Pesan | Wajib; maksimal 500 karakter | Kosong; 501 huruf A |
+
+Kode status: 405 metode bukan POST, 400 isian bukan teks, 422 aturan isi gagal,
+200 kiriman lolos.
 
 ## Atribut form (minggu 9)
 | Kolom | label for / id | name | Aturan browser |
@@ -96,7 +108,7 @@ respons kembali "Nama: Daffa".
 | ID uji | Input / tindakan | Harapan | Hasil aktual | Status |
 |---|---|---|---|---|
 | W11-05 | Daffa; daffa@example.com; pesan `Halo kampus` | Nama, email, pesan tampil sesuai isian | Judul "Data berhasil diterima", Nama: Daffa, Email: daffa@example.com, Pesan: Halo kampus, status 200 | L |
-| W11-06 | Pesan `<b>Halo</b>` | Tag terlihat sebagai teks, tidak menjadi tebal | Tampil teks <b>Halo</b> apa adanya, tidak tebal; source respons berisi &lt;b&gt;Halo&lt;/b&gt; | L |
+| W11-06 | Pesan `<b>Halo</b>` | Tag terlihat sebagai teks, tidak menjadi tebal | Tampil teks `<b>Halo</b>` apa adanya, tidak tebal; source respons berisi `&lt;b&gt;Halo&lt;/b&gt;` | L |
 | W11-07 | Pesan dua baris | Baris baru tetap terlihat pada respons | Pesan "Halo kampus" + Enter + "Sampai jumpa" tampil dua baris (white-space: pre-wrap) | L |
 | W11-08 | Buka ulang proses.php lewat address bar | GET tetap ditolak (405) | Tampil "Gunakan form untuk mengirim data.", status 405 | L |
 
@@ -105,9 +117,54 @@ kunci yang dikirim = nama, email, pesan (sesuai atribut name di form).
 
 Bukti: `bukti/w11-05-respons-normal.jpg`, `bukti/w11-06-pesan-html-literal.jpg`.
 
+## Hasil uji aktual minggu 12
+Pengujian server dilakukan dengan menambahkan `novalidate` sementara pada tag form
+dan melepas `maxlength` sementara untuk uji panjang. Setelah selesai, `novalidate`
+dihapus dan `maxlength` (80/120/500) serta `required` dipulihkan.
+
+Prediksi sebelum menulis kode:
+- Daffa, daffa@example.com, Halo kampus: sukses tanpa kesalahan.
+- Nama tiga spasi, email `daffa@`, pesan Halo: dua kesalahan.
+- Nama dan email valid, pesan 501 huruf A: satu kesalahan panjang pesan.
+
+| ID uji | Input / tindakan | Harapan server | Hasil aktual | Status |
+|---|---|---|---|---|
+| W12-01 | Daffa; daffa@example.com; Halo kampus | Sukses, tiga nilai tampil, status 200 | "Data berhasil diterima", tiga nilai tampil, status 200 | L |
+| W12-02 | Nama hanya spasi; lainnya valid | Nama ditolak; 422 | "Periksa kembali isian" dengan "Nama wajib diisi, maksimal 80 karakter.", status 422 | L |
+| W12-03 | Email `daffa@`; lainnya valid | Email ditolak; 422 | "Email belum valid atau terlalu panjang.", status 422 | L |
+| W12-04 | Pesan kosong/spasi; lainnya valid | Pesan ditolak; 422 | "Pesan wajib diisi, maksimal 500 karakter.", status 422 | L |
+| W12-05a | Nama 80 huruf A | Lolos panjang; 200 | Nama 80 huruf A: "Data berhasil diterima", status 200 | L |
+| W12-05b | Nama 81 huruf A | Ditolak; 422 | Nama 81 huruf A: "Nama wajib diisi, maksimal 80 karakter.", status 422 | L |
+| W12-06a | Pesan 500 huruf A | Lolos panjang; 200 | Pesan 500 huruf A: "Data berhasil diterima", status 200 | L |
+| W12-06b | Pesan 501 huruf A | Ditolak; 422 | Pesan 501 huruf A: "Pesan wajib diisi, maksimal 500 karakter.", status 422 | L |
+| W12-07a | Email 120 karakter (60 a + @ + 55 b + .com) | Lolos panjang; 200 | Email 120 karakter: "Data berhasil diterima", status 200 | L |
+| W12-07b | Email 121 karakter (domain 56 b) | Ditolak; 422 | Email 121 karakter: "Email belum valid atau terlalu panjang.", status 422 | L |
+| W12-08 | Pesan `<b>Halo</b>` | Tag tampil literal, tidak tebal | Tampil teks `<b>Halo</b>` apa adanya, tidak ada tag b terbentuk, status 200 | L |
+| W12-09 | GET langsung ke proses.php | Metode ditolak; 405 | "Gunakan form untuk mengirim data.", status 405 | L |
+| 12.6 | Nama tiga spasi; email `daffa@`; pesan Halo | Dua pesan kesalahan; 422 | Dua pesan: nama wajib diisi dan email belum valid, status 422 | L |
+| 12.6 (opsional) | `name="nama[]"` sementara | Berhenti, "Semua isian harus berupa teks."; 400 | "Semua isian harus berupa teks.", status 400; lalu name="nama" dipulihkan | L |
+
+Bukti tangkapan layar: `bukti/w11-05-respons-normal.jpg` (respons sukses),
+`bukti/w12-gabungan-dua-kesalahan.jpg` (daftar dua kesalahan, status 422),
+`bukti/w11-06-pesan-html-literal.jpg` (pesan `<b>Halo</b>` literal).
+Data batas dibuat dengan `data-uji.php` (alat bantu lokal, tidak di-commit).
+
+Pemulihan setelah uji: `novalidate` dihapus, `maxlength` dan `required`
+dipulihkan, `name="nama"` dipulihkan, lalu diuji ulang: nama kosong kembali ditahan browser ("Please fill out this
+field.") dan kiriman normal Daffa kembali "Data berhasil diterima" dengan status 200.
+
 ## Perbaikan
-(Catat jika ada kendala: gejala, dugaan penyebab, pemeriksaan, perubahan, hasil uji ulang.)
+Kendala yang ditemui selama pengerjaan:
+
+1. Gejala: Git menampilkan peringatan "LF will be replaced by CRLF" saat stage.
+   Dugaan penyebab: berkas ditulis dengan akhir baris LF, sedangkan Git di Windows
+   memakai `core.autocrlf`. Pemeriksaan: isi berkas tidak berubah (diff kosong).
+   Perubahan: berkas berikutnya disimpan dengan akhir baris CRLF.
+   Hasil uji ulang: peringatan tidak muncul lagi pada commit berikutnya.
+2. Gejala (sengaja, W10 diagnosis): Parse error di latihan.php baris 3.
+   Penyebab: titik koma setelah `$jumlah = 3` dihapus. Perubahan: titik koma dipulihkan.
+   Hasil uji ulang: halaman kembali menampilkan "Jumlah pesan: 1" dan "Form siap."
 
 ## Luaran akhir
-Tautan repository: (diisi akhir minggu 12)
-Tautan video: (diisi akhir minggu 12)
+Tautan repository: (isi tautan GitHub)
+Tautan video demo (maksimal 3 menit, unlisted): (isi tautan)
