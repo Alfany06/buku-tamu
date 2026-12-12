@@ -9,9 +9,10 @@ Tema: Buku Tamu
 Aplikasi menerima tiga input (nama, email, pesan) dan menampilkan respons.
 Belum menyimpan data secara permanen dan belum mengirim email.
 
-Status per minggu 10: form HTML sudah dibuat dan PHP sudah berjalan lewat
-localhost. `proses.php` baru membuktikan alamat tujuan dapat dibuka; isian
-pengguna belum dibaca (dibaca mulai minggu 11).
+Status per minggu 11: `proses.php` menerima nama, email, dan pesan melalui
+POST, menolak akses selain POST (405) dan isian bukan teks (400), merapikan
+spasi tepi dengan trim, lalu menampilkan ketiganya dengan htmlspecialchars.
+Validasi isi (wajib, format, panjang) belum ada; ditambahkan minggu 12.
 
 ## Cara menjalankan
 Kebutuhan: XAMPP (Apache), PHP 8.x dengan ekstensi mbstring. MySQL tidak diperlukan.
@@ -23,7 +24,7 @@ URL: http://localhost/buku-tamu/index.php
 |---|---|
 | `index.php` | Form tiga kolom: nama, email, pesan |
 | `style.css` | Tampilan form (berdasarkan CSS rujukan modul, dengan sedikit tambahan) |
-| `proses.php` | Halaman penerima kiriman form (versi sementara minggu 10) |
+| `proses.php` | Menerima POST, memeriksa metode dan bentuk data, trim, lalu menampilkan respons |
 | `latihan.php` | Latihan variabel, echo, dan if minggu 10 (bukti belajar) |
 | `README.md` | Cara menjalankan dan catatan hasil uji |
 
@@ -72,6 +73,37 @@ Hasil yang terlihat: `Parse error: syntax error, unexpected variable "$status" i
 |---|---|---|---|
 | Isi form (Daffa, daffa@example.com, Halo kampus) lalu Kirim | Browser pindah ke proses.php dan menampilkan "Halaman penerima sudah terbuka" | URL menjadi /buku-tamu/proses.php, tampil "Halaman penerima sudah terbuka" dan "Data form belum dibaca pada tahap ini." | L |
 | Klik "Kembali ke form" | Form index.php terbuka lagi | Kembali ke /buku-tamu/index.php, form tampil | L |
+
+## Hasil uji aktual minggu 11
+Nilai kunci yang dibaca PHP: `$_POST["nama"]`, `$_POST["email"]`, `$_POST["pesan"]`
+(sama dengan atribut name pada index.php).
+
+### Tahap 1: proses.php versi satu kolom (hanya nama)
+
+| ID uji | Input / tindakan | Harapan | Hasil aktual | Status |
+|---|---|---|---|---|
+| W11-01 | Kirim nama `Daffa`, kolom lain valid | Nama: Daffa | Tampil "Nama: Daffa" | L |
+| W11-02 | Kirim nama `  Daffa  ` (spasi di depan dan belakang) | Spasi tepi hilang; Nama: Daffa | Nama dikirim "   Daffa   ", respons "Nama: Daffa" (spasi tepi hilang) | L |
+| W11-03 | Buka proses.php langsung dari address bar | GET ditolak, pesan "Gunakan form untuk mengirim data.", status 405 | Tampil "Gunakan form untuk mengirim data.", status 405 | L |
+| W11-04 | Ubah name `nama` menjadi `nama_lengkap` di index.php lalu kirim | Nilai nama kosong ("Nama: ") pada versi belajar | Respons "Nama: " (kosong) karena kunci yang dikirim nama_lengkap | L |
+
+Jejak W11-02: nilai `$nama` sesudah trim = "Daffa".
+Setelah W11-04, name dipulihkan menjadi `nama` dan kiriman diuji ulang:
+respons kembali "Nama: Daffa".
+
+### Tahap 2: proses.php versi tiga kolom
+
+| ID uji | Input / tindakan | Harapan | Hasil aktual | Status |
+|---|---|---|---|---|
+| W11-05 | Daffa; daffa@example.com; pesan `Halo kampus` | Nama, email, pesan tampil sesuai isian | Judul "Data berhasil diterima", Nama: Daffa, Email: daffa@example.com, Pesan: Halo kampus, status 200 | L |
+| W11-06 | Pesan `<b>Halo</b>` | Tag terlihat sebagai teks, tidak menjadi tebal | Tampil teks <b>Halo</b> apa adanya, tidak tebal; source respons berisi &lt;b&gt;Halo&lt;/b&gt; | L |
+| W11-07 | Pesan dua baris | Baris baru tetap terlihat pada respons | Pesan "Halo kampus" + Enter + "Sampai jumpa" tampil dua baris (white-space: pre-wrap) | L |
+| W11-08 | Buka ulang proses.php lewat address bar | GET tetap ditolak (405) | Tampil "Gunakan form untuk mengirim data.", status 405 | L |
+
+Pemeriksaan Network (DevTools): metode permintaan proses.php = POST, status 200;
+kunci yang dikirim = nama, email, pesan (sesuai atribut name di form).
+
+Bukti: `bukti/w11-05-respons-normal.jpg`, `bukti/w11-06-pesan-html-literal.jpg`.
 
 ## Perbaikan
 (Catat jika ada kendala: gejala, dugaan penyebab, pemeriksaan, perubahan, hasil uji ulang.)
