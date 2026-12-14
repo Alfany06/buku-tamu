@@ -166,5 +166,5 @@ Kendala yang ditemui selama pengerjaan:
    Hasil uji ulang: halaman kembali menampilkan "Jumlah pesan: 1" dan "Form siap."
 
 ## Luaran akhir
-Tautan repository: (isi tautan GitHub)
-Tautan video demo (maksimal 3 menit, unlisted): (isi tautan)
+- Tautan repository: https://github.com/Alfany06/buku-tamu
+- Tautan video demo (2:42, Google Drive): https://drive.google.com/file/d/1rmZ5a7VowJe0XFsNLyoj-00r41ZHZWy3/view?usp=sharing
